@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pictoqr</title>
+<link rel="stylesheet" href="web/style.css">
+<script src="vendor/jsQR.js" defer></script>
+<script type="module" src="web/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span>pictoqr</div>
+  <p class="tagline">Your picture, drawn by the QR code itself.</p>
+</header>
+
+<main class="layout">
+  <form class="panel" id="controls" autocomplete="off">
+    <section>
+      <h2>Link</h2>
+      <input id="text" type="text" value="https://example.com" spellcheck="false" aria-label="Text or link to encode">
+    </section>
+
+    <section>
+      <h2>Picture</h2>
+      <label class="drop" id="drop">
+        <input id="file" type="file" accept="image/*">
+        <img id="thumb" alt="" hidden>
+        <span id="drop-text">Drop a picture here or <u>choose a file</u>. A logo, drawing or pixel art with a clear subject works best.</span>
+      </label>
+      <button type="button" class="link" id="use-sample">Use the sample picture</button>
+    </section>
+
+    <section>
+      <h2>Fit</h2>
+      <label class="row">Size <input id="scale" type="range" min="0.4" max="1.1" step="0.01" value="1"><output for="scale"></output></label>
+      <label class="row">Move ↔ <input id="offsetX" type="range" min="-0.3" max="0.3" step="0.01" value="0"><output for="offsetX"></output></label>
+      <label class="row">Move ↕ <input id="offsetY" type="range" min="-0.3" max="0.3" step="0.01" value="0"><output for="offsetY"></output></label>
+      <label class="row">Tones
+        <select id="tone">
+          <option value="auto">Auto</option>
+          <option value="silhouette">Solid shape</option>
+          <option value="manual">Manual</option>
+        </select>
+      </label>
+      <label class="row" id="threshold-row" hidden>Cut <input id="threshold" type="range" min="0.05" max="0.95" step="0.01" value="0.5"><output for="threshold"></output></label>
+      <label class="check"><input id="invert" type="checkbox"> Swap dark and light</label>
+    </section>
+
+    <section>
+      <h2>Code</h2>
+      <label class="row">Version
+        <select id="version">
+          <option value="auto">Auto (6, larger for long text)</option>
+        </select>
+      </label>
+      <label class="row">Error correction
+        <select id="ecl">
+          <option value="L">L · most picture</option>
+          <option value="M">M</option>
+          <option value="Q">Q</option>
+          <option value="H">H · most robust</option>
+        </select>
+      </label>
+    </section>
+
+    <section>
+      <h2>Style</h2>
+      <div class="seg" role="radiogroup" aria-label="Colours" data-name="colors">
+        <button type="button" data-value="mono">Mono</button>
+        <button type="button" data-value="palette">Palette</button>
+        <button type="button" data-value="picture" aria-checked="true">Picture</button>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Shape" data-name="shape">
+        <button type="button" data-value="square">Square</button>
+        <button type="button" data-value="rounded" aria-checked="true">Rounded</button>
+        <button type="button" data-value="dot">Dot</button>
+        <button type="button" data-value="fluid">Fluid</button>
+      </div>
+      <div class="colors">
+        <label class="check"><input id="custom" type="checkbox"> Own colours</label>
+        <label class="swatch">Dark <input id="dark" type="color" value="#1d2433"></label>
+        <label class="swatch">Light <input id="light" type="color" value="#ffffff"></label>
+      </div>
+      <label class="row">Margin <input id="margin" type="range" min="0" max="8" step="1" value="2"><output for="margin"></output></label>
+    </section>
+  </form>
+
+  <div class="stage">
+    <aside class="side">
+      <h2>Variants</h2>
+      <div class="variants" id="variants" role="radiogroup" aria-label="Variants"></div>
+    </aside>
+
+    <div class="preview-wrap">
+      <div class="preview" id="preview" aria-live="polite">
+        <div class="empty">Add a picture to start.</div>
+      </div>
+      <svg class="overlay" id="overlay" aria-hidden="true"></svg>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="actions">
+      <button type="button" id="dl-svg" class="primary" disabled>Download SVG</button>
+      <button type="button" id="dl-png" disabled>Download PNG</button>
+      <button type="button" id="copy-svg" disabled>Copy SVG</button>
+      <span class="spacer"></span>
+      <button type="button" id="shuffle" disabled title="New noise around the picture">Shuffle noise</button>
+      <button type="button" id="retouch" aria-pressed="false" disabled title="Click squares to flip them">Retouch</button>
+      <button type="button" id="undo" disabled>Undo</button>
+      <button type="button" id="clear" disabled>Clear retouch</button>
+    </div>
+    <p class="hint" id="retouch-hint" hidden>Click a square to flip it. The code is re-solved around your change; squares that can't be flipped are marked.</p>
+    <p class="hint">Always test with a phone before printing.</p>
+  </div>
+</main>
+</body>
+</html>

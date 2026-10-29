@@ -1,0 +1,53 @@
+{
+  "name": "pictoqr",
+  "version": "0.1.0",
+  "description": "Turn a picture into a scannable QR code: the image is drawn by the code's own modules, not pasted on top.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./node": "./src/node.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "pictoqr": "./bin/pictoqr.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "web",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "serve": "node bin/pictoqr.js serve",
+    "demo": "node examples/demo.js"
+  },
+  "keywords": [
+    "qr",
+    "qrcode",
+    "qr-art",
+    "artistic-qr",
+    "logo",
+    "svg",
+    "png"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "jpeg-js": "^0.4.4",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "zxing-wasm": "^3.1.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nejcar20/picto-qr.git"
+  },
+  "homepage": "https://github.com/nejcar20/picto-qr#readme",
+  "bugs": {
+    "url": "https://github.com/nejcar20/picto-qr/issues"
+  }
+}
