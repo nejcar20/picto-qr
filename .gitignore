@@ -1,3 +1,4 @@
 node_modules/
+_site/
 examples/out/
 examples/links.json

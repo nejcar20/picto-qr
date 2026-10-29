@@ -21,7 +21,9 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "serve": "node bin/pictoqr.js serve",
-    "demo": "node examples/demo.js"
+    "demo": "node examples/demo.js",
+    "images": "node scripts/make-images.js",
+    "build:site": "node scripts/build-site.js"
   },
   "keywords": [
     "qr",
@@ -33,7 +35,7 @@
     "png"
   ],
   "engines": {
-    "node": ">=18.3"
+    "node": ">=20"
   },
   "license": "MIT",
   "dependencies": {

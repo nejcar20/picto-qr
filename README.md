@@ -1,62 +1,87 @@
+<div align="center">
+
 # pictoqr
 
-Turn a picture into a QR code that **draws the picture with its own modules**. Nothing is
-pasted over the code and no error correction is spent hiding a logo. Every output is a
-standard, fully valid QR code that a decoder checks before you get it.
+**QR codes drawn by your picture, generated in your own app.**
 
-- Node and browser: the core is plain ES modules with no Node APIs.
-- SVG (one `<path>` per colour, ready for Illustrator or Figma) and PNG output.
+The picture isn't pasted over the code: the code's own squares draw it, and every result is a
+standard QR code that a real decoder checks before you get it.
+
+[![Tests](https://github.com/nejcar20/picto-qr/actions/workflows/ci.yml/badge.svg)](https://github.com/nejcar20/picto-qr/actions/workflows/ci.yml)
+[![Playground](https://img.shields.io/badge/try_it-playground-2f5bd3)](https://nejcar20.github.io/picto-qr/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Node 20+](https://img.shields.io/badge/node-%3E%3D20-417e38)
+
+[Use it in your project](#use-it-in-your-project) · [Playground](https://nejcar20.github.io/picto-qr/) · [API](#api) · [How it works](#how-it-works)
+
+| Picture | Code | Picture | Code | Picture | Code |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/mountains.png" width="120" alt="Mountains and a sun"> | <img src="docs/images/mountains-code.svg" width="150" alt="QR code drawing the mountains"> | <img src="docs/images/planet.png" width="120" alt="A ringed planet"> | <img src="docs/images/planet-code.svg" width="150" alt="QR code drawing the planet"> | <img src="docs/images/rocket.png" width="120" alt="A rocket"> | <img src="docs/images/rocket-code.svg" width="150" alt="QR code drawing the rocket"> |
+
+<sub>Every code on this page is real. Scan one and it opens the playground.</sub>
+
+</div>
+
+## What it is
+
+pictoqr is a **library** for making picture QR codes from Node or the browser. Use it in a
+backend that makes codes on request, a design tool, a build step, or a CLI script.
+
+The [playground](https://nejcar20.github.io/picto-qr/) is a demo of the same library, for
+trying pictures and settings by hand. It runs entirely in the browser.
+
+- Zero-dependency core (plain ES modules) that runs in Node, browsers and Web Workers.
+- SVG output with one `<path>` per colour, ready for Illustrator or Figma, plus PNG.
 - 4 noise styles, 3 colour modes, 4 module shapes, and retouching of single modules.
-- CLI, and a small web UI (`npx pictoqr serve`).
+- Built-in read check with ZXing (zxing-cpp, used by many scanner apps) in Node.
 
-## How it works
-
-A QR decoder stops reading at the `0000` terminator after the message, so every data bit
-after it is free. Reed-Solomon error correction is linear over GF(2): each error-correction
-bit is an XOR of data bits. So **every module of the symbol** (data and error correction)
-is `constant XOR (some free bits)`.
-
-pictoqr samples the picture onto the module grid and decides which modules should be dark
-or light. It turns each one into a linear equation and adds them in priority order (subject
-first, then a clean margin around it, then the background) with Gaussian elimination over
-GF(2). Equations that are independent of the earlier ones are satisfied exactly. The rest is
-what the code needs to be valid, and that becomes the "noise" around the picture. It runs this
-for all 4 rotations and scores all 8 masks in the same pass, then keeps the best match.
-
-This is Russ Cox's [QArt](https://research.swtch.com/qart) technique. The default
-version-6, level-L code (41×41 modules) with a short URL has about 900 free bits, so roughly
-two thirds of the modules can follow the picture. For a finer picture, use version 10
-(57×57).
-
-## Install
+## Use it in your project
 
 ```bash
-npm install pictoqr          # once published
-npm install ../path/to/pictoqr   # or straight from this folder
+npm install github:nejcar20/picto-qr
 ```
 
-Node 18.3 or newer.
+Requires Node 20+. The package name is `pictoqr`.
 
-## Quick start (Node)
+### Node
 
 ```js
 import { loadImage, generate, toSVG, toPNG } from 'pictoqr/node';
 import { writeFile } from 'node:fs/promises';
 
-const image = await loadImage('logo.png'); // PNG or JPEG
+const image = await loadImage('logo.png');          // PNG or JPEG
 const code = await generate({ text: 'https://example.com', image });
 
-console.log(code.verified);        // { ok: true, text: 'https://example.com', robust: true }
-console.log(code.stats.fidelity);  // e.g. 0.95, the share of the picture's modules that match
+code.verified;        // { ok: true, text: 'https://example.com', robust: true }
+code.stats.fidelity;  // 0.93: share of the picture's squares that came out right
 
-await writeFile('code.svg', toSVG(code));                     // picture colours, rounded, margin 2
-await writeFile('code.png', toPNG(code, { shape: 'fluid', margin: 4, scale: 16 }));
+await writeFile('code.svg', toSVG(code));                          // picture colours, rounded
+await writeFile('code.png', toPNG(code, { shape: 'fluid', scale: 16 }));
 ```
 
-`generate()` is `createArtQR()` plus a decoder check (ZXing via `zxing-wasm`). If the best
-candidate doesn't read, it tries the next best rotation and mask.
+### In a web server
 
-## Browser
+Load and analyse the picture once, then make a code per request. Each one takes ~50–150 ms.
+
+```js
+import express from 'express';
+import { loadImage, createArtQR, toSVG } from 'pictoqr/node';
+
+const logo = await loadImage('logo.png');
+const app = express();
+
+app.get('/qr/:id.svg', (req, res) => {
+  const code = createArtQR({ text: `https://example.com/t/${req.params.id}`, image: logo });
+  res.type('image/svg+xml').send(toSVG(code));
+});
+
+app.listen(3000);
+```
+
+`createArtQR` is synchronous and does not decode-check. Use `await generate(...)` if you
+want every code verified, at the cost of a few extra milliseconds.
+
+### In the browser
 
 The main entry has no Node dependencies. Pass it `ImageData` from a canvas:
 
@@ -66,10 +91,46 @@ import { createArtQR, toSVG } from 'pictoqr';
 const ctx = canvas.getContext('2d');
 const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
 const code = createArtQR({ text: 'https://example.com', image });
-document.body.insertAdjacentHTML('beforeend', toSVG(code));
+document.querySelector('#out').innerHTML = toSVG(code);
 ```
 
-Solving takes about 50–150 ms. Run it in a Web Worker for UI work, as `web/worker.js` does.
+Run it in a Web Worker to keep the page responsive. See [`web/worker.js`](web/worker.js).
+
+### From the command line
+
+```bash
+npx pictoqr "https://example.com" -i logo.png -o code.svg
+npx pictoqr "https://example.com" -i logo.png -o code.png --shape fluid --px 12
+npx pictoqr variants "https://example.com" -i logo.png -d out/   # all four noise styles
+npx pictoqr --help
+```
+
+The command exits with code 2 if the result does not decode.
+
+## Looks
+
+The same code (version 8) with different `colors` and `shape`. The data underneath is identical.
+
+| `mono` · `square` | `palette` · `rounded` | `picture` · `fluid` | `picture` · `dot` |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/look-mono-square.svg" width="170" alt=""> | <img src="docs/images/look-palette-rounded.svg" width="170" alt=""> | <img src="docs/images/look-picture-fluid.svg" width="170" alt=""> | <img src="docs/images/look-picture-dot.svg" width="170" alt=""> |
+
+Noise styles decide what happens around the picture (`noise` option):
+
+| `outline` (default) | `even` | `light` | `dense` |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/noise-outline.svg" width="170" alt=""> | <img src="docs/images/noise-even.svg" width="170" alt=""> | <img src="docs/images/noise-light.svg" width="170" alt=""> | <img src="docs/images/noise-dense.svg" width="170" alt=""> |
+| Crisp edges first, clean margin around the subject | Background left to the code | Sparse background | Busy background |
+
+## Playground
+
+**[nejcar20.github.io/picto-qr](https://nejcar20.github.io/picto-qr/)**: load a picture, pick
+a variant, adjust fit and tones, retouch single squares, and download SVG or PNG. Everything
+happens in your browser.
+
+To run it locally: `npm run serve`, then open http://127.0.0.1:5173. It is a static site
+(`npm run build:site` → `_site/`), deployed to GitHub Pages by
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
 ## API
 
@@ -79,113 +140,115 @@ Solving takes about 50–150 ms. Run it in a Web Worker for UI work, as `web/wor
 |---|---|---|
 | `text` | required | What the code says, usually a URL. Shorter text leaves more room for the picture. |
 | `image` | required | `{ width, height, data }` with RGBA bytes (like `ImageData`). |
-| `version` | `6` | 1–40 (6 = 41×41 modules). Bigger means more modules and finer pictures. Raised automatically if the text needs it. |
+| `version` | `6` | 1–40 (6 = 41×41 squares). Bigger means finer pictures. Raised automatically if the text needs it. |
 | `ecl` | `'L'` | `'L' 'M' 'Q' 'H'`. L leaves the most room for the picture; H tolerates the most damage. |
-| `noise` | `'even'` | `'even'` (background left to the code), `'light'` (sparse background), `'dense'` (busy background), `'outline'` (edges of the subject first, wider clean margin). |
+| `noise` | `'outline'` | `'outline'`, `'even'`, `'light'`, `'dense'`: see [Looks](#looks). |
 | `rotation` | `'auto'` | 0–3 quarter turns, or pick the best. |
 | `mask` | `'auto'` | 0–7, or pick the best. |
 | `seed` | `1` | Seeds the noise. Same inputs and seed give the same code. |
-| `fill` | `'random'` | Free bits nobody asked for: `'random'`, or `'pad'` (standard 0xEC/0x11 padding, which can show as stripes). |
-| `overrides` | `[]` | `[{ x, y, dark }]`: retouched modules in shown coordinates. Set `rotation` and `mask` too so the rest stays put. |
 | `scale` | `1` | How much of the code the picture covers (the subject is cropped first). |
 | `offsetX`, `offsetY` | `0` | Move the picture, as a fraction of the code's width. |
-| `threshold` | `'auto'` | Dark/light cut: `'auto'`, `'silhouette'` (mid-tones go dark, for engravings and hatching), or a number 0–1 (OKLab lightness). |
+| `threshold` | `'auto'` | Dark/light cut: `'auto'`, `'silhouette'` (mid-tones go dark, for engravings and hatching), or 0–1. |
 | `invert` | `false` | Swap dark and light in the picture. |
-| `background` | `'auto'` | `'auto'` (transparency, or the main colour along the border), `'none'`, or `'#hex'`. Background areas are left to the code. |
+| `background` | `'auto'` | `'auto'` (transparency, or the main colour along the border), `'none'`, or `'#hex'`. |
+| `overrides` | `[]` | `[{ x, y, dark }]`: retouched squares. Pass `rotation` and `mask` too so the rest stays put. |
+| `fill` | `'random'` | Unused free bits: `'random'`, or `'pad'` (standard padding, can show as stripes). |
 | `analysis` | | Reuse an `analyzeImage()` result between calls. |
 
-Result fields: `modules` (Uint8Array, row-major, 1 = dark), `size`, `version`, `ecl`, `mask`,
-`rotation`, `kind` (per-module: data, finder, alignment, timing, info), `stats`
-(`fidelity`, `freeBits`, `controlledBits`, ...), `conflicts` (overrides that could not be
-honoured, e.g. modules holding the message itself), `candidates` (all rotation/mask scores),
-and `analysis`.
+The result contains `modules` (Uint8Array, row-major, 1 = dark), `size`, `version`, `ecl`,
+`mask`, `rotation` and `noise`. It also has `kind` (per square: data, finder, alignment, timing,
+info), `stats` (`fidelity`, `freeBits`, `controlledBits`), `conflicts` (overrides that can't
+be honoured, e.g. squares that hold the link itself), `candidates` and `analysis`.
 
 ### `createVariants(options)` → result[]
 
-One code per noise style from the same picture, so you can pick the one that looks best.
+One code per noise style, so you can show a choice like the playground does.
 
-### `toSVG(result, style)`, `rasterize(result, style)`
+### `toSVG(result, style)` · `rasterize(result, style)`
 
 | style | default | |
 |---|---|---|
-| `colors` | `'picture'` | `'picture'` (each module keeps the picture's colour, pushed dark or pale enough to scan), `'palette'` (dark and light taken from the picture), `'mono'`. |
+| `colors` | `'picture'` | `'picture'` (each square keeps the picture's colour, made dark or pale enough to scan), `'palette'` (two colours from the picture), `'mono'`. |
 | `shape` | `'rounded'` | `'rounded'`, `'square'`, `'dot'`, `'fluid'` (connected, rounded outer corners). |
 | `dark`, `light` | | Hex colours. They override the mode's colours. |
-| `margin` | `2` | Quiet zone in modules. Use 4 if the code sits on a dark or busy background; with 0, leave light space around it where you place it. |
+| `margin` | `2` | Quiet zone, in squares. Use 4 on dark or busy backgrounds. |
 | `finder` | `'auto'` | `'square'`, `'rounded'`, `'circle'`. |
 | `maxColors` | `24` | Colour budget for `'picture'` mode (one SVG path each). |
-| `pixelSize` / `width` | `16` / | SVG size in pixels (`toSVG`). |
-| `scale` | `10` | Pixels per module (`rasterize`). |
-
-`rasterize()` returns `{ width, height, data }` RGBA pixels. In a browser, put them in a canvas.
+| `pixelSize` / `width` | `16` / | SVG size (`toSVG`). |
+| `scale` | `10` | Pixels per square (`rasterize`). Returns `{ width, height, data }` RGBA. |
 
 ### `pictoqr/node`
 
 Everything above, plus:
 
-- `loadImage(pathOrBuffer)`: PNG/JPEG → pixels. Other formats work if `sharp` is installed.
-- `toPNG(result, style)` → Buffer, `encodePNG(pixels)` → Buffer
-- `verify(result, style)` → `{ ok, text, robust }`. `robust` means it also reads at 3 px/module with blur.
-- `generate(options, style)`, `generateVariants(options, style)`: create and verify.
+- `loadImage(pathOrBuffer)`: PNG or JPEG to pixels. Other formats work if `sharp` is installed.
+- `toPNG(result, style)` → Buffer · `encodePNG(pixels)` → Buffer
+- `verify(result, style)` → `{ ok, text, robust }`. `robust` means it also reads at 3 px per square with blur.
+- `generate(options, style)` · `generateVariants(options, style)`: create and verify. `generate` falls back to the next best rotation and mask if the first does not read.
 
-### Other
+### Other exports
 
-- `encodeQR(text, { ecl, version, mask })`: a plain QR code in the same result shape, so the renderers style it too.
-- `analyzeImage(image, { size, ...placement options })`: the module grid analysis on its own.
-- `readSymbol(modules, size)`: reads format info, unmasks and de-interleaves a clean symbol. Useful for inspecting codes.
-- `samplePicture()`: a built-in picture (mountains and a sun) for demos.
+- `encodeQR(text, { ecl, version, mask })`: a plain QR code in the same shape, so the renderers style it too.
+- `analyzeImage(image, options)`: the picture analysis on its own.
+- `readSymbol(modules, size)`: reads format info, unmasks and de-interleaves a clean symbol.
+- `samplePicture()`: the built-in mountains picture.
 
-## CLI
+## How it works
 
-```bash
-npx pictoqr "https://example.com" -i logo.png -o code.svg
-npx pictoqr "https://example.com" -i logo.png -o code.png --colors picture --shape fluid --px 12
-npx pictoqr variants "https://example.com" -i logo.png -d out/
-npx pictoqr plain "hello" -o plain.svg --shape dot
-npx pictoqr serve                      # web UI on http://127.0.0.1:5173
-npx pictoqr --help
-```
+A QR decoder stops reading at the `0000` terminator after the message, so every data bit
+after it is free. Reed-Solomon error correction is linear over GF(2): each error-correction
+bit is an XOR of data bits. So **every square of the code**, data and error correction alike,
+is `constant XOR (some free bits)`.
 
-Exits with code 2 if the result does not decode.
+pictoqr samples the picture onto the grid and finds the subject (border colour or
+transparency, flood-filled). It then turns each square that should be dark or light into a
+linear equation and adds them in priority order with Gaussian elimination over GF(2): outlines
+first, then the subject, then a clean margin, then the background. Equations independent of
+the earlier ones are met exactly. Whatever is left is what the code needs to stay valid,
+and it shows up as the noise around the picture. All 4 rotations are tried and all 8 masks are
+scored in the same pass.
 
-## Web UI
-
-`npm run serve`, then open http://127.0.0.1:5173. Load a picture, choose a variant, adjust
-the fit and tones, pick colours and shapes, retouch single modules, and download SVG or PNG.
-It runs entirely in the browser: `web/` plus `src/`, with the solver in a Web Worker and
-jsQR for the read check.
+This is Russ Cox's [QArt](https://research.swtch.com/qart) technique. A version-6 code with
+a short link has about 900 free bits, enough for roughly two thirds of its squares to follow
+the picture.
 
 ## Tips for codes that scan
 
 - **Pictures with a clear subject on a plain background work best**: logos, icons,
   drawings, pixel art. Photos work, but look busier.
-- **Keep the text short.** Every message bit is one fewer bit for the picture. A short link
-  (`https://x.co/abc`) is ideal.
-- **Use `ecl: 'L'` for looks** and `'M'` or `'Q'` for codes that will get scuffed. Higher
-  levels mean more noise and less picture.
-- **Mind the quiet zone.** Codes come with a 2-module light margin by default. Scanners need
-  a light border, so use `margin: 4` on dark or busy backgrounds.
-- **Test with a real phone before printing**, at the size you will print. `verify()` checks
-  a clean render with ZXing, not a camera.
-- Dark modules must be darker than light ones. Inverted (light on dark) codes do not read
-  in every app, so pictoqr never inverts the code itself.
+- **Keep the text short.** Every character costs picture. Short links are ideal.
+- **Go bigger for detail.** `version: 8` or `10` gives a finer picture than the default 6.
+- **Use `ecl: 'L'` for looks** and `'M'` or `'Q'` for codes that will get scuffed.
+- **Leave a light border.** The default margin is 2 squares; use 4 on dark or busy backgrounds.
+- **Test with a real phone** at the size you print. `verify()` checks a clean render, not a camera.
 
 ## Editable links and scan counts
 
-Products like this usually encode a short link (e.g. `https://qr.example/r/abc123`) that
-redirects to the real destination. You can change where it leads after printing and count
-scans on the redirect. That is a small web service rather than part of the code generator.
-`examples/short-links.js` is a dependency-free sketch: create, redirect, change destination,
-scans and daily unique visitors.
+Dynamic QR services print a short link (`https://qr.example/r/abc123`) that redirects to
+the real destination, so you can change the destination after printing and count scans.
+That's a small web service rather than part of the generator.
+[`examples/short-links.js`](examples/short-links.js) is a dependency-free sketch of one.
 
 ## Development
 
 ```bash
-npm test        # node:test, decodes everything with ZXing and jsQR
-npm run demo    # writes sample codes to examples/out/
-npm run serve
+npm install
+npm test             # decodes every result with ZXing and jsQR
+npm run serve        # playground on http://127.0.0.1:5173
+npm run demo         # writes sample codes to examples/out/
+npm run images       # regenerates docs/images
+npm run build:site   # static playground in _site/
 ```
 
-Layout: `src/qr` (QR encoder: tables, Reed-Solomon, matrix, segments), `src/art` (picture
-analysis, constraint planning, GF(2) solver), `src/render` (SVG and raster), `src/node.js`
-(Node helpers), `web/` (UI), `bin/` (CLI).
+| Folder | Contents |
+|---|---|
+| `src/qr` | QR encoder: tables, Reed-Solomon, matrix, segments |
+| `src/art` | Picture analysis, constraint planning, GF(2) solver |
+| `src/render` | SVG and raster renderers |
+| `src/node.js` | Node helpers (images, PNG, verification) |
+| `web/` | Playground |
+| `bin/` | CLI |
+
+## License
+
+[MIT](LICENSE)

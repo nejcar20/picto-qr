@@ -13,7 +13,7 @@ const NOISE_LABEL = {
 const state = {
   hasImage: false,
   variants: [],
-  selected: 'even',
+  selected: 'outline',
   result: null,
   overrides: [],
   history: [],

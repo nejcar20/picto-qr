@@ -25,7 +25,7 @@ Picture
 Code
       --version <n>        QR version 1..40 (default 6 = 41x41; bigger = finer picture)
       --ecl <L|M|Q|H>      error correction (default L = most room for the picture)
-      --noise <style>      even | light | dense | outline (default even)
+      --noise <style>      outline | even | light | dense (default outline)
       --rotation <n>       0..3 quarter turns (default: best)
       --mask <n>           0..7 (default: best)
       --seed <n>           noise seed (default 1)
@@ -133,7 +133,7 @@ async function main() {
     image,
     version: o.version ? num(o.version) : undefined,
     ecl: o.ecl ?? 'L',
-    noise: o.noise ?? 'even',
+    noise: o.noise ?? 'outline',
     rotation: o.rotation === undefined ? 'auto' : num(o.rotation),
     mask: o.mask === undefined ? 'auto' : num(o.mask),
     seed: num(o.seed) ?? 1,

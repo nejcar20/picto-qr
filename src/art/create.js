@@ -80,7 +80,7 @@ function resolveVersion(version, segment, ecl) {
  * @param {object} [o.analysis]      Result of analyzeImage(), to reuse between calls.
  * @param {number|'auto'} [o.version=6]
  * @param {'L'|'M'|'Q'|'H'} [o.ecl='L']  L leaves the most room for the picture.
- * @param {'even'|'light'|'dense'|'outline'} [o.noise='even']
+ * @param {'outline'|'even'|'light'|'dense'} [o.noise='outline']
  * @param {number|'auto'} [o.rotation='auto']  Quarter turns clockwise.
  * @param {number|'auto'} [o.mask='auto']
  * @param {'random'|'pad'} [o.fill='random']  Free bits nobody asked for: seeded noise, or standard padding (can show stripes).
@@ -91,7 +91,7 @@ function resolveVersion(version, segment, ecl) {
  */
 export function createArtQR(o) {
   const {
-    text, image, analysis: given, version: askedVersion, ecl = 'L', noise = 'even',
+    text, image, analysis: given, version: askedVersion, ecl = 'L', noise = 'outline',
     rotation = 'auto', mask = 'auto', fill = 'random', overrides = [], seed = 1, mode = 'auto',
     ...imageOptions
   } = o;
