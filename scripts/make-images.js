@@ -25,12 +25,18 @@ const gallery = [
   ['planet', planet, {}, {}],
   ['rocket', rocket, {}, {}],
 ];
+const heroCodes = [];
 for (const [name, draw, opts, style] of gallery) {
   await save(`${name}.png`, encodePNG(draw(240)));
   const r = await generate({ text, image: draw(400), ...opts }, style);
   check(r, name);
   await save(`${name}-code.svg`, toSVG(r, { ...style, pixelSize: 6 }));
+  heroCodes.push(toSVG(r, { ...style, width: 300 }));
 }
+
+// Banner for the top of the README: the three codes side by side.
+const hero = heroCodes.map((svg, i) => svg.replace('<svg ', `<svg x="${i * 330}" y="0" `)).join('');
+await save('hero.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300">${hero}</svg>`);
 
 // One code in several looks.
 const looks = [

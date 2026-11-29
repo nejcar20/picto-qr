@@ -1,7 +1,7 @@
 {
   "name": "pictoqr",
-  "version": "0.1.0",
-  "description": "Turn a picture into a scannable QR code: the image is drawn by the code's own modules, not pasted on top.",
+  "version": "0.2.0",
+  "description": "QR codes where the picture is the code: the image is drawn by the code's own squares, and every result is checked by a real decoder.",
   "type": "module",
   "main": "./src/index.js",
   "exports": {
@@ -28,11 +28,14 @@
   "keywords": [
     "qr",
     "qrcode",
+    "qr-code",
     "qr-art",
+    "qart",
     "artistic-qr",
     "logo",
     "svg",
-    "png"
+    "png",
+    "generator"
   ],
   "engines": {
     "node": ">=20"
@@ -48,8 +51,9 @@
     "type": "git",
     "url": "git+https://github.com/nejcar20/picto-qr.git"
   },
-  "homepage": "https://github.com/nejcar20/picto-qr#readme",
+  "homepage": "https://nejcar20.github.io/picto-qr/",
   "bugs": {
     "url": "https://github.com/nejcar20/picto-qr/issues"
-  }
+  },
+  "author": "Jernej Kocica (https://github.com/nejcar20)"
 }
