@@ -55,8 +55,8 @@ const code = await generate({ text: 'https://example.com', image });
 code.verified;        // { ok: true, text: 'https://example.com', robust: true }
 code.stats.fidelity;  // 0.93: share of the picture's squares that came out right
 
-await writeFile('code.svg', toSVG(code));                          // picture colours, rounded
-await writeFile('code.png', toPNG(code, { shape: 'fluid', scale: 16 }));
+await writeFile('code.svg', toSVG(code));                          // picture colours, fluid
+await writeFile('code.png', toPNG(code, { shape: 'dot', scale: 16 }));
 ```
 
 ### In a web server
@@ -100,7 +100,7 @@ Run it in a Web Worker to keep the page responsive. See [`web/worker.js`](web/wo
 
 ```bash
 npx pictoqr "https://example.com" -i logo.png -o code.svg
-npx pictoqr "https://example.com" -i logo.png -o code.png --shape fluid --px 12
+npx pictoqr "https://example.com" -i logo.png -o code.png --shape dot --px 12
 npx pictoqr variants "https://example.com" -i logo.png -d out/   # all four noise styles
 npx pictoqr --help
 ```
@@ -109,7 +109,7 @@ The command exits with code 2 if the result does not decode.
 
 ## Looks
 
-The same code (version 8) with different `colors` and `shape`. The data underneath is identical.
+The same code (version 12) with different `colors` and `shape`. The data underneath is identical.
 
 | `mono` · `square` | `palette` · `rounded` | `picture` · `fluid` | `picture` · `dot` |
 |:---:|:---:|:---:|:---:|
@@ -117,10 +117,10 @@ The same code (version 8) with different `colors` and `shape`. The data undernea
 
 Noise styles decide what happens around the picture (`noise` option):
 
-| `outline` (default) | `even` | `light` | `dense` |
+| `light` (default) | `outline` | `even` | `dense` |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/images/noise-outline.svg" width="170" alt=""> | <img src="docs/images/noise-even.svg" width="170" alt=""> | <img src="docs/images/noise-light.svg" width="170" alt=""> | <img src="docs/images/noise-dense.svg" width="170" alt=""> |
-| Crisp edges first, clean margin around the subject | Background left to the code | Sparse background | Busy background |
+| <img src="docs/images/noise-light.svg" width="170" alt=""> | <img src="docs/images/noise-outline.svg" width="170" alt=""> | <img src="docs/images/noise-even.svg" width="170" alt=""> | <img src="docs/images/noise-dense.svg" width="170" alt=""> |
+| Sparse background, the subject stands out | Crisp edges first, clean margin around the subject | Background left to the code | Busy background |
 
 ## Playground
 
@@ -140,9 +140,9 @@ To run it locally: `npm run serve`, then open http://127.0.0.1:5173. It is a sta
 |---|---|---|
 | `text` | required | What the code says, usually a URL. Shorter text leaves more room for the picture. |
 | `image` | required | `{ width, height, data }` with RGBA bytes (like `ImageData`). |
-| `version` | `6` | 1–40 (6 = 41×41 squares). Bigger means finer pictures. Raised automatically if the text needs it. |
+| `version` | `12` | 1–40 (12 = 65×65 squares). Bigger means finer pictures. Raised automatically if the text needs it. |
 | `ecl` | `'L'` | `'L' 'M' 'Q' 'H'`. L leaves the most room for the picture; H tolerates the most damage. |
-| `noise` | `'outline'` | `'outline'`, `'even'`, `'light'`, `'dense'`: see [Looks](#looks). |
+| `noise` | `'light'` | `'outline'`, `'even'`, `'light'`, `'dense'`: see [Looks](#looks). |
 | `rotation` | `'auto'` | 0–3 quarter turns, or pick the best. |
 | `mask` | `'auto'` | 0–7, or pick the best. |
 | `seed` | `1` | Seeds the noise. Same inputs and seed give the same code. |
@@ -169,7 +169,7 @@ One code per noise style, so you can show a choice like the playground does.
 | style | default | |
 |---|---|---|
 | `colors` | `'picture'` | `'picture'` (each square keeps the picture's colour, made dark or pale enough to scan), `'palette'` (two colours from the picture), `'mono'`. |
-| `shape` | `'rounded'` | `'rounded'`, `'square'`, `'dot'`, `'fluid'` (connected, rounded outer corners). |
+| `shape` | `'fluid'` | `'fluid'` (connected, rounded outer corners), `'rounded'`, `'square'`, `'dot'`. |
 | `dark`, `light` | | Hex colours. They override the mode's colours. |
 | `margin` | `2` | Quiet zone, in squares. Use 4 on dark or busy backgrounds. |
 | `finder` | `'auto'` | `'square'`, `'rounded'`, `'circle'`. |
@@ -208,16 +208,16 @@ the earlier ones are met exactly. Whatever is left is what the code needs to sta
 and it shows up as the noise around the picture. All 4 rotations are tried and all 8 masks are
 scored in the same pass.
 
-This is Russ Cox's [QArt](https://research.swtch.com/qart) technique. A version-6 code with
-a short link has about 900 free bits, enough for roughly two thirds of its squares to follow
-the picture.
+This is Russ Cox's [QArt](https://research.swtch.com/qart) technique. A version-12 code with
+a short link has about 2,600 free bits, so a picture can fill most of the code.
 
 ## Tips for codes that scan
 
 - **Pictures with a clear subject on a plain background work best**: logos, icons,
   drawings, pixel art. Photos work, but look busier.
 - **Keep the text short.** Every character costs picture. Short links are ideal.
-- **Go bigger for detail.** `version: 8` or `10` gives a finer picture than the default 6.
+- **Pick the size for the print.** The default version 12 (65×65) suits screens and prints
+  from about 3 cm. For tiny prints use `version: 6`; above ~15 more alignment marks land in the picture.
 - **Use `ecl: 'L'` for looks** and `'M'` or `'Q'` for codes that will get scuffed.
 - **Leave a light border.** The default margin is 2 squares; use 4 on dark or busy backgrounds.
 - **Test with a real phone** at the size you print. `verify()` checks a clean render, not a camera.

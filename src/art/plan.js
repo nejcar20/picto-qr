@@ -43,7 +43,7 @@ export function rotateGrid(grid, size, turns) {
  * Builds constraints in symbol coordinates for a symbol that is shown turned
  * `rotation` times clockwise. Overrides are { x, y, dark } in shown coordinates.
  */
-export function buildConstraints(analysis, { rotation = 0, noise = 'outline', overrides = [], seed = 1 } = {}) {
+export function buildConstraints(analysis, { rotation = 0, noise = 'light', overrides = [], seed = 1 } = {}) {
   const style = STYLE[noise];
   if (!style) throw new RangeError(`noise must be one of ${NOISE_STYLES.join(', ')}`);
   const { size, figure, target, conf, bgTarget, segmented } = analysis;

@@ -13,7 +13,7 @@ test('every colour mode and shape renders and still reads', async () => {
     for (const shape of SHAPES) {
       const style = { colors, shape };
       const svg = toSVG(art, style);
-      assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 45 45"/);
+      assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 69 69"/);
       assert.ok(svg.endsWith('</svg>'));
       const { zxing } = await decodeBoth(art, style, 8);
       assert.equal(zxing, TEXT, `${colors}/${shape}`);
@@ -31,7 +31,7 @@ test('SVG has one path per colour', () => {
 
 test('custom colours and margin are applied', () => {
   const svg = toSVG(art, { colors: 'mono', dark: '#112233', light: '#ffeedd', margin: 1 });
-  assert.match(svg, /viewBox="0 0 43 43"/);
+  assert.match(svg, /viewBox="0 0 67 67"/);
   assert.match(svg, /fill="#ffeedd"/);
   assert.match(svg, /<path fill="#112233"/);
 });
@@ -39,7 +39,7 @@ test('custom colours and margin are applied', () => {
 test('PNG output is a valid PNG of the expected size', async () => {
   const buf = toPNG(art, { scale: 4 });
   const png = PNG.sync.read(buf);
-  assert.equal(png.width, 45 * 4);
+  assert.equal(png.width, 69 * 4);
   const back = await loadImage(buf);
   assert.equal(back.width, png.width);
   // Our encoder and pngjs agree pixel for pixel.

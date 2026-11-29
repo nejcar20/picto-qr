@@ -23,16 +23,16 @@ Picture
       --background <v>     auto | none | #hex  (picture background to ignore)
 
 Code
-      --version <n>        QR version 1..40 (default 6 = 41x41; bigger = finer picture)
+      --version <n>        QR version 1..40 (default 12 = 65x65; bigger = finer picture)
       --ecl <L|M|Q|H>      error correction (default L = most room for the picture)
-      --noise <style>      outline | even | light | dense (default outline)
+      --noise <style>      outline | even | light | dense (default light)
       --rotation <n>       0..3 quarter turns (default: best)
       --mask <n>           0..7 (default: best)
       --seed <n>           noise seed (default 1)
 
 Style
       --colors <mode>      mono | palette | picture (default picture)
-      --shape <shape>      square | rounded | dot | fluid (default rounded)
+      --shape <shape>      square | rounded | dot | fluid (default fluid)
       --dark <#hex>        --light <#hex>   override colours
       --margin <n>         quiet zone in modules (default 2)
       --px <n>             pixels per module for PNG / SVG size (default 16)
@@ -105,7 +105,7 @@ async function main() {
 
   const style = {
     colors: o.colors ?? 'picture',
-    shape: o.shape ?? 'rounded',
+    shape: o.shape ?? 'fluid',
     dark: o.dark,
     light: o.light,
     margin: num(o.margin) ?? 2,
@@ -133,7 +133,7 @@ async function main() {
     image,
     version: o.version ? num(o.version) : undefined,
     ecl: o.ecl ?? 'L',
-    noise: o.noise ?? 'outline',
+    noise: o.noise ?? 'light',
     rotation: o.rotation === undefined ? 'auto' : num(o.rotation),
     mask: o.mask === undefined ? 'auto' : num(o.mask),
     seed: num(o.seed) ?? 1,

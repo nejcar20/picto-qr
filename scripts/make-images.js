@@ -21,9 +21,9 @@ const check = (r, label) => {
 
 // Gallery: picture -> code.
 const gallery = [
-  ['mountains', mountains, { version: 8 }, { shape: 'fluid' }],
-  ['planet', planet, {}, { shape: 'fluid' }],
-  ['rocket', rocket, { version: 8, threshold: 'silhouette' }, { shape: 'square' }],
+  ['mountains', mountains, {}, {}],
+  ['planet', planet, {}, {}],
+  ['rocket', rocket, {}, {}],
 ];
 for (const [name, draw, opts, style] of gallery) {
   await save(`${name}.png`, encodePNG(draw(240)));
@@ -39,13 +39,13 @@ const looks = [
   ['picture-fluid', { colors: 'picture', shape: 'fluid' }],
   ['picture-dot', { colors: 'picture', shape: 'dot' }],
 ];
-const base = await generate({ text, image: rocket(400), version: 8, threshold: 'silhouette' });
+const base = await generate({ text, image: rocket(400) });
 check(base, 'looks');
 for (const [name, style] of looks) await save(`look-${name}.svg`, toSVG(base, { ...style, pixelSize: 5 }));
 
 // The four noise styles.
 const mono = { colors: 'mono', shape: 'square' };
-for (const v of await generateVariants({ text, image: mountains(400), version: 8 }, mono)) {
+for (const v of await generateVariants({ text, image: mountains(400) }, mono)) {
   check(v, `noise ${v.noise}`);
   await save(`noise-${v.noise}.svg`, toSVG(v, { ...mono, pixelSize: 5 }));
 }

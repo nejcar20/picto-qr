@@ -6,7 +6,7 @@ import { analyzeImage } from './analyze.js';
 import { buildSystem, eliminate, realize } from './solver.js';
 import { buildConstraints, rotateGrid, mulberry32, NOISE_STYLES } from './plan.js';
 
-export const DEFAULT_VERSION = 6;
+export const DEFAULT_VERSION = 12;
 
 // Module kinds, used by renderers to style patterns differently from data.
 export const KIND = { data: 0, finder: 1, alignment: 2, timing: 3, info: 4 };
@@ -78,9 +78,9 @@ function resolveVersion(version, segment, ecl) {
  * @param {string} o.text            What the code says (usually a URL).
  * @param {{width:number,height:number,data:Uint8Array|Uint8ClampedArray}} [o.image]  RGBA pixels.
  * @param {object} [o.analysis]      Result of analyzeImage(), to reuse between calls.
- * @param {number|'auto'} [o.version=6]
+ * @param {number|'auto'} [o.version=12]
  * @param {'L'|'M'|'Q'|'H'} [o.ecl='L']  L leaves the most room for the picture.
- * @param {'outline'|'even'|'light'|'dense'} [o.noise='outline']
+ * @param {'outline'|'even'|'light'|'dense'} [o.noise='light']
  * @param {number|'auto'} [o.rotation='auto']  Quarter turns clockwise.
  * @param {number|'auto'} [o.mask='auto']
  * @param {'random'|'pad'} [o.fill='random']  Free bits nobody asked for: seeded noise, or standard padding (can show stripes).
@@ -91,7 +91,7 @@ function resolveVersion(version, segment, ecl) {
  */
 export function createArtQR(o) {
   const {
-    text, image, analysis: given, version: askedVersion, ecl = 'L', noise = 'outline',
+    text, image, analysis: given, version: askedVersion, ecl = 'L', noise = 'light',
     rotation = 'auto', mask = 'auto', fill = 'random', overrides = [], seed = 1, mode = 'auto',
     ...imageOptions
   } = o;

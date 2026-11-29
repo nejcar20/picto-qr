@@ -57,14 +57,14 @@ const fmtR = (r) => [r, r, r, r];
  * @param {object} result  From createArtQR / encodeText (needs size and modules).
  * @param {object} [o]
  * @param {'mono'|'palette'|'picture'} [o.colors='picture']
- * @param {'square'|'rounded'|'dot'|'fluid'} [o.shape='rounded']
+ * @param {'square'|'rounded'|'dot'|'fluid'} [o.shape='fluid']
  * @param {string} [o.dark] [o.light]  Hex colours; override the palette.
  * @param {number} [o.margin=2]  Quiet zone in modules.
  * @param {'auto'|'square'|'rounded'|'circle'} [o.finder='auto']
  * @param {number} [o.maxColors=24]  'picture' mode colour budget.
  */
 export function buildDrawing(result, {
-  colors = 'picture', shape = 'rounded', dark, light, margin = 2, finder = 'auto', maxColors = 24,
+  colors = 'picture', shape = 'fluid', dark, light, margin = 2, finder = 'auto', maxColors = 24,
 } = {}) {
   if (!COLOR_MODES.includes(colors)) throw new RangeError(`colors must be one of ${COLOR_MODES.join(', ')}`);
   if (!SHAPES.includes(shape)) throw new RangeError(`shape must be one of ${SHAPES.join(', ')}`);
