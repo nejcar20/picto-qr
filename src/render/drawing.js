@@ -11,7 +11,7 @@ export const COLOR_MODES = ['mono', 'palette', 'picture'];
 export const SHAPES = ['square', 'rounded', 'dot', 'fluid'];
 
 // Lightness bounds that keep picture colours readable as dark or light modules.
-const DARK_MAX_L = 0.45;
+const DARK_MAX_L = 0.35;
 const LIGHT_MIN_L = 0.9;
 
 function baseColors(result, { colors, dark, light }) {

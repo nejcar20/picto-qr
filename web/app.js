@@ -314,7 +314,7 @@ for (let v = 1; v <= 40; v++) {
   o.textContent = `${v} · ${v * 4 + 17}×${v * 4 + 17}`;
   $('version').append(o);
 }
-$('version').value = '12';
+$('version').value = '8';
 
 const outputs = () => document.querySelectorAll('output').forEach((o) => { o.textContent = $(o.htmlFor.value).value; });
 outputs();

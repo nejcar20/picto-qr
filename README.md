@@ -74,15 +74,16 @@ around it) with Gaussian elimination over GF(2). Squares it can satisfy match th
 exactly. The rest is what the code needs to stay valid, and shows up as the noise around the
 picture. All 4 rotations and 8 masks are tried, and the best one wins.
 
-The technique is Russ Cox's [QArt](https://research.swtch.com/qart). A 65×65 code with a
-short link has about 2,600 free bits, enough for a picture to fill most of it.
+The technique is Russ Cox's [QArt](https://research.swtch.com/qart). A 49×49 code with a
+short link has about 1,250 free bits, enough for a picture to fill most of it.
 
 ## Tips for codes that scan
 
 - **A clear subject on a plain background works best**: logos, icons, drawings, pixel art.
 - **Keep the link short.** Every character costs picture.
-- **Size for the print.** The default (version 12, 65×65) suits screens and prints from about
-  3 cm. For tiny prints use `version: 6`.
+- **Detail vs. scanning.** The default (version 8, 49×49) balances both. `version: 10`–`12`
+  gives a finer picture but smaller squares, which phones read more slowly, especially from a
+  screen. Use `version: 6` for tiny prints.
 - **`ecl: 'L'` for looks**, `'M'` or `'Q'` for codes that will get scuffed.
 - **Test with a real phone** at the size you print. `verify()` checks a clean render, not a camera.
 
@@ -109,7 +110,7 @@ Run it in a Web Worker to keep the page responsive, like the [playground](web/wo
 |---|---|---|
 | `text` | required | What the code says, usually a URL. Shorter text leaves more room for the picture. |
 | `image` | required | `{ width, height, data }` with RGBA bytes (like `ImageData`). |
-| `version` | `12` | 1–40 (12 = 65×65 squares). Bigger means finer pictures. Raised automatically if the text needs it. |
+| `version` | `8` | 1–40 (8 = 49×49 squares). Bigger means finer pictures but slower scans. Raised automatically if the text needs it. |
 | `ecl` | `'L'` | `'L' 'M' 'Q' 'H'`. L leaves the most room for the picture; H tolerates the most damage. |
 | `noise` | `'light'` | `'outline'`, `'even'`, `'light'`, `'dense'`: see [Looks](#looks). |
 | `rotation` | `'auto'` | 0–3 quarter turns, or pick the best. |

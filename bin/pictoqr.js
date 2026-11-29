@@ -23,7 +23,7 @@ Picture
       --background <v>     auto | none | #hex  (picture background to ignore)
 
 Code
-      --version <n>        QR version 1..40 (default 12 = 65x65; bigger = finer picture)
+      --version <n>        QR version 1..40 (default 8 = 49x49; bigger = finer picture, harder to scan)
       --ecl <L|M|Q|H>      error correction (default L = most room for the picture)
       --noise <style>      outline | even | light | dense (default light)
       --rotation <n>       0..3 quarter turns (default: best)
