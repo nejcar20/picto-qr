@@ -1,5 +1,6 @@
 import { buildDrawing } from './drawing.js';
 import { parseColor } from '../art/color.js';
+import { insideShape } from '../art/photo.js';
 
 const SS = 4; // supersamples per axis for curved edges
 
@@ -72,7 +73,52 @@ export function drawingToPixels(d, { scale = 10 } = {}) {
       }
     }
   }
+  if (d.photo) drawPhoto(data, W, scale, d.photo, bg);
   return { width: W, height: W, data };
+}
+
+// The clear hole in the background colour, then the photo inside it (both anti-aliased).
+function drawPhoto(data, W, scale, p, bg) {
+  const x0 = Math.max(0, Math.floor(p.holeX * scale));
+  const y0 = Math.max(0, Math.floor(p.holeY * scale));
+  const x1 = Math.min(W, Math.ceil((p.holeX + p.hole) * scale));
+  const y1 = Math.min(W, Math.ceil((p.holeY + p.hole) * scale));
+  const { pixels } = p;
+  const k = pixels.width / p.side;
+  const rgb = [0, 0, 0];
+  for (let py = y0; py < y1; py++) {
+    for (let px = x0; px < x1; px++) {
+      let inHole = 0;
+      let inPhoto = 0;
+      for (let sy = 0; sy < SS; sy++) {
+        for (let sx = 0; sx < SS; sx++) {
+          const mx = (px + (sx + 0.5) / SS) / scale;
+          const my = (py + (sy + 0.5) / SS) / scale;
+          if (insideShape(p.shape, p.holeX, p.holeY, p.hole, mx, my)) inHole++;
+          if (insideShape(p.shape, p.x, p.y, p.side, mx, my)) inPhoto++;
+        }
+      }
+      const o = (py * W + px) * 4;
+      blend(data, o, bg, inHole / (SS * SS));
+      if (!inPhoto) continue;
+      // Area-average the photo pixels under this output pixel.
+      const u0 = ((px / scale) - p.x) * k;
+      const v0 = ((py / scale) - p.y) * k;
+      const span = k / scale;
+      const n = Math.max(1, Math.min(4, Math.ceil(span)));
+      rgb[0] = 0; rgb[1] = 0; rgb[2] = 0;
+      for (let ty = 0; ty < n; ty++) {
+        for (let tx = 0; tx < n; tx++) {
+          const u = Math.min(pixels.width - 1, Math.max(0, Math.floor(u0 + ((tx + 0.5) / n) * span)));
+          const v = Math.min(pixels.height - 1, Math.max(0, Math.floor(v0 + ((ty + 0.5) / n) * span)));
+          const q = (v * pixels.width + u) * 4;
+          rgb[0] += pixels.data[q]; rgb[1] += pixels.data[q + 1]; rgb[2] += pixels.data[q + 2];
+        }
+      }
+      rgb[0] /= n * n; rgb[1] /= n * n; rgb[2] /= n * n;
+      blend(data, o, rgb, inPhoto / (SS * SS));
+    }
+  }
 }
 
 /** RGBA pixels of a code, styled like toSVG(). */

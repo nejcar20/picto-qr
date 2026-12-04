@@ -35,6 +35,33 @@
         <span id="drop-text">Drop a picture here or <u>choose a file</u>. A logo, drawing or pixel art with a clear subject works best.</span>
       </label>
       <button type="button" class="link" id="use-sample">Use the sample picture</button>
+      <button type="button" class="link" id="no-picture" hidden>No picture, photo only</button>
+    </section>
+
+    <section>
+      <h2>Photo in the middle</h2>
+      <label class="drop" id="photo-drop">
+        <input id="photo-file" type="file" accept="image/*">
+        <img id="photo-thumb" alt="" hidden>
+        <span id="photo-drop-text">Add a photo or logo to sit in the centre. The squares under it are matched to it, so the code still reads.</span>
+      </label>
+      <div id="photo-controls" hidden>
+        <div class="seg" role="radiogroup" aria-label="Photo shape" data-name="photoShape">
+          <button type="button" data-value="circle" aria-checked="true">Circle</button>
+          <button type="button" data-value="rounded">Rounded</button>
+          <button type="button" data-value="square">Square</button>
+        </div>
+        <label class="row">Size <input id="photoSize" type="range" min="0.1" max="0.45" step="0.01" value="0.3"><output for="photoSize"></output></label>
+        <label class="row">Border <input id="photoBorder" type="range" min="0" max="3" step="1" value="1"><output for="photoBorder"></output></label>
+        <label class="row">Zoom <input id="photoZoom" type="range" min="1" max="4" step="0.05" value="1"><output for="photoZoom"></output></label>
+        <label class="row">Move ↔ <input id="photoX" type="range" min="0" max="1" step="0.01" value="0.5"><output for="photoX"></output></label>
+        <label class="row">Move ↕ <input id="photoY" type="range" min="0" max="1" step="0.01" value="0.5"><output for="photoY"></output></label>
+        <label class="row">Brightness <input id="brightness" type="range" min="-0.6" max="0.6" step="0.02" value="0"><output for="brightness"></output></label>
+        <label class="row">Contrast <input id="contrast" type="range" min="-0.6" max="0.8" step="0.02" value="0"><output for="contrast"></output></label>
+        <label class="row">Colour <input id="saturation" type="range" min="-1" max="1" step="0.02" value="0"><output for="saturation"></output></label>
+        <label class="check"><input id="grayscale" type="checkbox"> Black and white</label>
+        <button type="button" class="link" id="photo-remove">Remove photo</button>
+      </div>
     </section>
 
     <section>
@@ -62,6 +89,7 @@
       </label>
       <label class="row">Error correction
         <select id="ecl">
+          <option value="auto">Auto · L, higher only for a photo</option>
           <option value="L">L · most picture</option>
           <option value="M">M</option>
           <option value="Q">Q</option>
@@ -90,6 +118,20 @@
       </div>
       <label class="row">Margin <input id="margin" type="range" min="0" max="8" step="1" value="2"><output for="margin"></output></label>
     </section>
+
+    <section>
+      <h2>Motion</h2>
+      <div class="seg" role="radiogroup" aria-label="Motion" data-name="motion">
+        <button type="button" data-value="none" aria-checked="true">Still</button>
+        <button type="button" data-value="wave">Wave</button>
+        <button type="button" data-value="pulse">Pulse</button>
+        <button type="button" data-value="morph">Morph</button>
+        <button type="button" data-value="twinkle">Twinkle</button>
+      </div>
+      <label class="row">Speed <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"><output for="speed"></output></label>
+      <label class="row">Depth <input id="strength" type="range" min="0.3" max="1" step="0.05" value="1"><output for="strength"></output></label>
+      <p class="hint">The squares move; the code never changes. Every frame is checked.</p>
+    </section>
   </form>
 
   <div class="stage">
@@ -100,7 +142,7 @@
 
     <div class="preview-wrap">
       <div class="preview" id="preview" aria-live="polite">
-        <div class="empty">Add a picture to start.</div>
+        <div class="empty">Add a picture or a photo to start.</div>
       </div>
       <svg class="overlay" id="overlay" aria-hidden="true"></svg>
     </div>
@@ -111,6 +153,7 @@
       <button type="button" id="dl-svg" class="primary" disabled>Download SVG</button>
       <button type="button" id="dl-png" disabled>Download PNG</button>
       <button type="button" id="copy-svg" disabled>Copy SVG</button>
+      <button type="button" id="dl-gif" disabled hidden>Download GIF</button>
       <span class="spacer"></span>
       <button type="button" id="shuffle" disabled title="New noise around the picture">Shuffle noise</button>
       <button type="button" id="retouch" aria-pressed="false" disabled title="Click squares to flip them">Retouch</button>

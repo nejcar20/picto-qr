@@ -62,6 +62,43 @@ What happens around the picture (`noise`):
 | <img src="docs/images/noise-light.svg" width="170" alt=""> | <img src="docs/images/noise-outline.svg" width="170" alt=""> | <img src="docs/images/noise-even.svg" width="170" alt=""> | <img src="docs/images/noise-dense.svg" width="170" alt=""> |
 | Sparse, the subject stands out | Clean margin around the subject | Left to the code | Busy |
 
+## A photo in the middle
+
+Put a face or a logo in the centre. Unlike pasting a logo over a code, the squares under the photo are chosen
+too: pictoqr predicts how a scanner will read each hidden square from the photo itself, and
+matches it. Error correction only covers the few it can't match, and `ecl: 'auto'` picks the
+lowest level that leaves at least half of it spare.
+
+| photo only | with a picture | square, dots |
+|:---:|:---:|:---:|
+| <img src="docs/images/photo-plain.svg" width="220" alt="A QR code with a round sunset photo in the middle"> | <img src="docs/images/photo-picture.svg" width="220" alt="Mountains drawn by a QR code, with a rounded sunset photo in the middle"> | <img src="docs/images/photo-square.svg" width="220" alt="A dotted QR code with a square sunset photo in the middle"> |
+
+```js
+const photo = await loadImage('me.jpg');
+const code = await generate({ text: 'https://example.com', photo: { image: photo, size: 0.3 } });
+code.stats.photo; // { hidden: 225, misread: 18, worst: 0.33 } -> a third of the correction used
+```
+
+Frame and adjust it with `zoom`, `x`, `y`, `brightness`, `contrast`, `saturation` and
+`grayscale`; shape it with `shape` (`'circle'`, `'rounded'`, `'square'`) and `border`.
+
+## Moving codes
+
+The squares move, the code never changes: every frame has exactly the same dark and light squares,
+and every frame is decoded before you get the GIF.
+
+| `wave` | `pulse` | `morph` | `twinkle` |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/motion-wave.gif" width="170" alt="Animated QR code: a ripple crosses the rocket"> | <img src="docs/images/motion-pulse.gif" width="170" alt="Animated QR code: a ring pulses out from a sunset photo"> | <img src="docs/images/motion-morph.gif" width="170" alt="Animated QR code: squares turn into dots and back"> | <img src="docs/images/motion-twinkle.gif" width="170" alt="Animated QR code: squares sparkle around a planet"> |
+
+```js
+import { toGIF } from 'pictoqr';
+await writeFile('code.gif', toGIF(code, { motion: 'wave' }));
+```
+
+Each loop starts on a still frame that is held a little longer, because some phone cameras struggle
+with a code that never stops moving. Finders stay still, and squares never shrink below 60%.
+
 ## How it works
 
 A QR reader stops at the end of the message, so every data bit after it is free to choose.
@@ -85,6 +122,9 @@ short link has about 1,250 free bits, enough for a picture to fill most of it.
   gives a finer picture but smaller squares, which phones read more slowly, especially from a
   screen. Use `version: 6` for tiny prints.
 - **`ecl: 'L'` for looks**, `'M'` or `'Q'` for codes that will get scuffed.
+- **Photos: keep them around 0.3 or smaller.** Above that they need error correction H, which
+  leaves less room for a picture around them. Photos with strong darks and lights cost less
+  correction than soft mid-tones.
 - **Test with a real phone** at the size you print. `verify()` checks a clean render, not a camera.
 
 ## In the browser
@@ -109,9 +149,10 @@ Run it in a Web Worker to keep the page responsive, like the [playground](web/wo
 | option | default | |
 |---|---|---|
 | `text` | required | What the code says, usually a URL. Shorter text leaves more room for the picture. |
-| `image` | required | `{ width, height, data }` with RGBA bytes (like `ImageData`). |
+| `image` | required | `{ width, height, data }` with RGBA bytes (like `ImageData`). Optional when there is a `photo`. |
+| `photo` | | A photo in the middle: `{ image, size, shape, border, zoom, x, y, brightness, contrast, saturation, grayscale }`. See below. |
 | `version` | `8` | 1–40 (8 = 49×49 squares). Bigger means finer pictures but slower scans. Raised automatically if the text needs it. |
-| `ecl` | `'L'` | `'L' 'M' 'Q' 'H'`. L leaves the most room for the picture; H tolerates the most damage. |
+| `ecl` | `'L'` | `'L' 'M' 'Q' 'H'`. L leaves the most room for the picture; H tolerates the most damage. With a `photo` the default is `'auto'`: the lowest level that covers the photo with half its correction to spare. |
 | `noise` | `'light'` | `'outline'`, `'even'`, `'light'`, `'dense'`: see [Looks](#looks). |
 | `rotation` | `'auto'` | 0–3 quarter turns, or pick the best. |
 | `mask` | `'auto'` | 0–7, or pick the best. |
@@ -130,6 +171,22 @@ The result contains `modules` (Uint8Array, row-major, 1 = dark), `size`, `versio
 info), `stats` (`fidelity`, `freeBits`, `controlledBits`), `conflicts` (overrides that can't
 be honoured, e.g. squares that hold the link itself), `candidates` and `analysis`.
 
+**`photo`**
+
+| option | default | |
+|---|---|---|
+| `image` | required | RGBA pixels, any size; cropped to a square. |
+| `size` | `0.3` | Width as a fraction of the code, 0.1–0.45. |
+| `shape` | `'circle'` | `'circle'`, `'rounded'`, `'square'`. |
+| `border` | `1` | Clear ring around the photo, in squares (0–3). |
+| `zoom` | `1` | 1 = the largest centred square of the photo; 2 = crop in twice as far. |
+| `x`, `y` | `0.5` | The point of the photo to centre on (0–1). |
+| `brightness`, `contrast`, `saturation` | `0` | −1 to 1. |
+| `grayscale` | `false` | Black and white. |
+
+With a photo, `stats.photo` is `{ hidden, misread, worst }`: squares under the photo, how many a
+scanner may misread, and the share of the busiest error-correction block they use (keep it under 1).
+
 ### `createVariants(options)` → result[]
 
 One code per noise style, so you can show a choice like the playground does.
@@ -146,6 +203,23 @@ One code per noise style, so you can show a choice like the playground does.
 | `maxColors` | `24` | Colour budget for `'picture'` mode (one SVG path each). |
 | `pixelSize` / `width` | `16` / | SVG size (`toSVG`). |
 | `scale` | `10` | Pixels per square (`rasterize`). Returns `{ width, height, data }` RGBA. |
+| `photoHref` | | URL for the photo in the SVG. By default Node embeds a JPEG and the browser build an uncompressed PNG. |
+
+### `toGIF(result, options)` → Uint8Array · `motionFrames(result, options)`
+
+Style options as above, plus:
+
+| option | default | |
+|---|---|---|
+| `motion` | `'wave'` | `'wave'`, `'pulse'`, `'morph'`, `'twinkle'`. |
+| `frames` | `24` | Frames per loop. |
+| `duration` | `1800` | Milliseconds of movement per loop. |
+| `hold` | `900` | Extra milliseconds on the still first frame. |
+| `strength` | `1` | 0–1, how far the squares shrink. |
+| `scale` | `8` | Pixels per square (`toGIF`). |
+
+`motionFrames` returns `[{ drawing, delay, t }]` for your own renderer (`drawingToSVG`,
+`drawingToPixels`). `encodeGIF(frames, { delays })` is the GIF writer on its own.
 
 ### `pictoqr/node`
 
@@ -155,6 +229,8 @@ Everything above, plus:
 - `toPNG(result, style)` → Buffer · `encodePNG(pixels)` → Buffer
 - `verify(result, style)` → `{ ok, text, robust }`. `robust` means it also reads at 3 px per square with blur.
 - `generate(options, style)` · `generateVariants(options, style)`: create and verify. `generate` falls back to the next best rotation and mask if the first does not read.
+- `verifyMotion(result, options)` → `{ ok, robust, frames, failed }`: decodes every frame of a moving code.
+- `toSVG` here embeds the photo as a JPEG; `photoDataURL(result)` gives you that data URL.
 
 ### Other exports
 
@@ -171,6 +247,8 @@ Everything above, plus:
 ```bash
 npx pictoqr "https://example.com" -i logo.png -o code.png --shape dot --px 12
 npx pictoqr variants "https://example.com" -i logo.png -d out/   # all four noise styles
+npx pictoqr "https://example.com" --photo me.jpg --photo-shape rounded -o code.png
+npx pictoqr "https://example.com" -i logo.png -o code.gif --motion pulse
 npx pictoqr --help
 ```
 

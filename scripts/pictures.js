@@ -96,3 +96,42 @@ export function rocket(size = 400) {
 }
 
 export const mountains = (size = 400) => samplePicture(size);
+
+// A photo-like sunset (soft gradients, glow, rippled water, grain) for the photo examples.
+export function sunset(size = 400) {
+  const data = new Uint8ClampedArray(size * size * 4);
+  let seed = 11;
+  const rand = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const horizon = 0.62;
+  const sun = [0.5, 0.5, 0.11];
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const v = y / size;
+      let c;
+      if (v < horizon) {
+        const t = v / horizon;
+        c = t < 0.55 ? mix([38, 30, 86], [196, 72, 98], t / 0.55) : mix([196, 72, 98], [252, 168, 82], (t - 0.55) / 0.45);
+        const d = Math.hypot(u - sun[0], v - sun[1]);
+        if (d < sun[2]) c = [255, 236, 190];
+        else c = mix(c, [255, 200, 120], Math.max(0, 0.55 - (d - sun[2]) * 2.2));
+        // Two soft clouds.
+        for (const [cx, cy, w] of [[0.26, 0.28, 0.2], [0.72, 0.4, 0.16]]) {
+          const k = Math.exp(-(((u - cx) / w) ** 2) - (((v - cy) / (w * 0.22)) ** 2) * 1.5);
+          c = mix(c, [120, 52, 96], k * 0.75);
+        }
+      } else {
+        const t = (v - horizon) / (1 - horizon);
+        c = mix([150, 70, 90], [20, 24, 58], Math.pow(t, 0.6));
+        // Sun reflection: broken horizontal streaks.
+        const streak = Math.sin(v * 380 + Math.sin(u * 40) * 2) > 0.2 ? 1 : 0.25;
+        const k = Math.max(0, 1 - Math.abs(u - sun[0]) / (0.07 + 0.12 * t)) * streak * (1 - t * 0.7);
+        c = mix(c, [255, 214, 150], k);
+      }
+      const n = (rand() - 0.5) * 14;
+      data.set([c[0] + n, c[1] + n, c[2] + n, 255], (y * size + x) * 4);
+    }
+  }
+  return { width: size, height: size, data };
+}

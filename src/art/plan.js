@@ -12,7 +12,7 @@ const STYLE = {
   outline: { halo: 2, edgesFirst: true, background: -1 },
 };
 
-const WEIGHT = { override: 4, figure: 1, halo: 0.4, background: 0.08 };
+const WEIGHT = { photo: 40, photoUnsure: 1, override: 4, figure: 1, halo: 0.4, background: 0.08 };
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -43,7 +43,7 @@ export function rotateGrid(grid, size, turns) {
  * Builds constraints in symbol coordinates for a symbol that is shown turned
  * `rotation` times clockwise. Overrides are { x, y, dark } in shown coordinates.
  */
-export function buildConstraints(analysis, { rotation = 0, noise = 'light', overrides = [], seed = 1 } = {}) {
+export function buildConstraints(analysis, { rotation = 0, noise = 'light', overrides = [], seed = 1, photo = null } = {}) {
   const style = STYLE[noise];
   if (!style) throw new RangeError(`noise must be one of ${NOISE_STYLES.join(', ')}`);
   const { size, figure, target, conf, bgTarget, segmented } = analysis;
@@ -81,6 +81,12 @@ export function buildConstraints(analysis, { rotation = 0, noise = 'light', over
   for (let i = 0; i < n; i++) {
     const x = i % size;
     const y = (i - x) / size;
+    if (photo && photo.hidden[i]) {
+      // Under the photo: match what a scanner will read there, before anything else.
+      if (photo.sure[i]) add(i, photo.predict[i], 7, WEIGHT.photo);
+      else add(i, photo.predict[i], 6, WEIGHT.photoUnsure);
+      continue;
+    }
     if (isFig[i]) {
       let edge = false;
       for (let dy = -1; dy <= 1 && !edge; dy++) {
@@ -101,6 +107,7 @@ export function buildConstraints(analysis, { rotation = 0, noise = 'light', over
   }
   for (const o of overrides) {
     if (o.x < 0 || o.y < 0 || o.x >= size || o.y >= size) continue;
+    if (photo && photo.hidden[o.y * size + o.x]) continue;
     add(o.y * size + o.x, o.dark ? 1 : 0, 5, WEIGHT.override);
   }
 

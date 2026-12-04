@@ -1,7 +1,7 @@
 {
   "name": "pictoqr",
-  "version": "0.2.0",
-  "description": "QR codes where the picture is the code: the image is drawn by the code's own squares, and every result is checked by a real decoder.",
+  "version": "0.3.0",
+  "description": "QR codes where the picture is the code: the image is drawn by the code's own squares, with an optional photo in the middle and moving GIFs. Every result is checked by a real decoder.",
   "type": "module",
   "main": "./src/index.js",
   "exports": {
@@ -35,7 +35,10 @@
     "logo",
     "svg",
     "png",
-    "generator"
+    "generator",
+    "photo",
+    "animated",
+    "gif"
   ],
   "engines": {
     "node": ">=20"

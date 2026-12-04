@@ -2,9 +2,24 @@
 
 import { readFile } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
-import { createArtQR, createVariants, rasterize } from './index.js';
+import jpeg from 'jpeg-js';
+import { createArtQR, createVariants, rasterize, toSVG as coreToSVG, motionFrames, drawingToPixels } from './index.js';
 
 export * from './index.js';
+
+/** The code's photo as a JPEG data: URL (what toSVG embeds in Node). */
+export function photoDataURL(result, quality = 88) {
+  const px = result.photo?.pixels;
+  if (!px) return null;
+  const { data } = jpeg.encode({ width: px.width, height: px.height, data: Buffer.from(px.data.buffer, px.data.byteOffset, px.data.length) }, quality);
+  return `data:image/jpeg;base64,${data.toString('base64')}`;
+}
+
+/** toSVG with the photo embedded as a compact JPEG. */
+export function toSVG(result, options = {}) {
+  const photoHref = options.photoHref ?? result.photo?.href ?? photoDataURL(result) ?? undefined;
+  return coreToSVG(result, { ...options, photoHref });
+}
 
 /** Reads a PNG or JPEG (path, Buffer or Uint8Array) into { width, height, data }. */
 export async function loadImage(input) {
@@ -147,3 +162,24 @@ export async function generateVariants(options, renderOptions = {}) {
   const variants = createVariants(options);
   return Promise.all(variants.map(async (v) => ({ ...v, verified: await verify(v, renderOptions) })));
 }
+
+/**
+ * Decodes every frame of a moving code (see motionFrames), crisp and at camera-like low
+ * resolution. Returns { ok, robust, frames, failed: [frame numbers] }.
+ */
+export async function verifyMotion(result, options = {}) {
+  const frames = motionFrames(result, options);
+  const failed = [];
+  let robust = true;
+  for (let n = 0; n < frames.length; n++) {
+    const text = await decodePixels(drawingToPixels(frames[n].drawing, { scale: 6 }));
+    if (text !== result.text) {
+      failed.push(n);
+      robust = false;
+      continue;
+    }
+    if (robust && (await decodePixels(degrade(drawingToPixels(frames[n].drawing, { scale: 3 })))) !== result.text) robust = false;
+  }
+  return { ok: failed.length === 0, robust, frames: frames.length, failed };
+}
+
