@@ -22,7 +22,7 @@ Scan any code on this page: it opens the playground.
 ## Quick start
 
 ```bash
-npm install github:nejcar20/picto-qr
+npm install pictoqr
 ```
 
 ```js
