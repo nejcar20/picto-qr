@@ -6,12 +6,26 @@
 
 <img src="docs/images/hero.svg" width="820" alt="Three QR codes that draw mountains, a ringed planet and a rocket">
 
-Nothing is pasted on top: the code's own squares draw the picture.<br>
-Every result is a standard QR code, checked by a real decoder before you get it.<br>
+The code's own squares draw the picture. Put a photo in the middle, or make it move.<br>
+Every result, and every frame of a GIF, is a standard QR code checked by a real decoder before you get it.<br>
 Scan any code on this page: it opens the playground.
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/photo-picture.svg" width="190" alt="Mountains drawn by a QR code, with a sunset photo in the middle"></td>
+<td align="center"><img src="docs/images/motion-pulse.gif" width="190" alt="Animated QR code: a ring pulses out from a sunset photo"></td>
+<td align="center"><img src="docs/images/motion-bits.gif" width="190" alt="Animated QR code: the noise around a rocket flickers, every frame a different valid code"></td>
+</tr>
+<tr>
+<td align="center"><b><a href="#a-photo-in-the-middle">Photo in the middle</a></b><br><sub>squares under it are matched to it</sub></td>
+<td align="center"><b><a href="#moving-codes">Moving codes</a></b><br><sub>the squares move, the code doesn't</sub></td>
+<td align="center"><b><a href="#moving-codes">Bits</a></b><br><sub>a new valid code every frame</sub></td>
+</tr>
+</table>
 
 **[Try it with your picture →](https://nejcar20.github.io/picto-qr/)**
 
+[![npm](https://img.shields.io/npm/v/pictoqr)](https://www.npmjs.com/package/pictoqr)
 [![Tests](https://github.com/nejcar20/picto-qr/actions/workflows/ci.yml/badge.svg)](https://github.com/nejcar20/picto-qr/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-417e38)

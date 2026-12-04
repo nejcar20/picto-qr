@@ -148,7 +148,7 @@ async function main() {
 
   const motion = {
     motion: o.motion ?? 'wave',
-    frames: num(o.frames) ?? 24,
+    frames: num(o.frames),
     duration: num(o.duration),
     strength: num(o.strength) ?? 1,
   };

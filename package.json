@@ -10,7 +10,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "pictoqr": "./bin/pictoqr.js"
+    "pictoqr": "bin/pictoqr.js"
   },
   "files": [
     "src",
