@@ -127,10 +127,11 @@
         <button type="button" data-value="pulse">Pulse</button>
         <button type="button" data-value="morph">Morph</button>
         <button type="button" data-value="twinkle">Twinkle</button>
+        <button type="button" data-value="bits" title="Every frame is a different valid code for the same link">Bits</button>
       </div>
       <label class="row">Speed <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"><output for="speed"></output></label>
       <label class="row">Depth <input id="strength" type="range" min="0.3" max="1" step="0.05" value="1"><output for="strength"></output></label>
-      <p class="hint">The squares move; the code never changes. Every frame is checked.</p>
+      <p class="hint">The squares move; the code never changes. Bits: the spare bits around the picture are solved again each frame, so the code itself changes and still says the same thing. Every frame is checked.</p>
     </section>
   </form>
 

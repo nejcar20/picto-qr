@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readBarcodes } from 'zxing-wasm/reader';
-import { createArtQR, encodeQR, samplePicture, MOTIONS, motionFrames, toGIF, encodeGIF, buildDrawing } from '../src/index.js';
+import { createArtQR, encodeQR, samplePicture, MOTIONS, motionFrames, toGIF, encodeGIF, buildDrawing, reseed } from '../src/index.js';
 import { verifyMotion } from '../src/node.js';
 import { decodeGIF, photoLike } from './helpers.js';
 
@@ -81,4 +81,32 @@ test('encodeGIF round-trips exact colours and many-colour frames', () => {
 
 test('unknown motion is rejected', () => {
   assert.throws(() => motionFrames(art, { motion: 'spin' }), /motion must be one of/);
+});
+
+test('bits: every frame is a different code with the same text and picture', async () => {
+  const frames = motionFrames(art, { motion: 'bits', frames: 6 });
+  assert.equal(frames.length, 6);
+  assert.equal(frames[0].code, art);
+  for (let f = 1; f < frames.length; f++) {
+    const { code } = frames[f];
+    assert.equal(code.text, TEXT);
+    assert.equal(code.mask, art.mask);
+    assert.equal(code.rotation, art.rotation);
+    assert.equal(code.stats.fidelity, art.stats.fidelity);
+    const changed = code.modules.reduce((n, v, i) => n + (v !== frames[f - 1].code.modules[i]), 0);
+    assert.ok(changed > 20, `frame ${f} changed ${changed}`);
+  }
+  assert.ok(frames[1].delay > 200);
+  const check = await verifyMotion(art, { motion: 'bits', frames: 6 });
+  assert.equal(check.ok, true, `frames ${check.failed}`);
+});
+
+test('reseed works on plain codes and keeps a photo where it is', async () => {
+  const plain = reseed(encodeQR(TEXT), 5);
+  const found = await readBarcodes({ ...decodeGIF(toGIF(plain, { motion: 'bits', frames: 3, scale: 5 }))[2], colorSpace: 'srgb' }, { formats: ['QRCode'] });
+  assert.equal(found[0]?.text, TEXT);
+  const withPhoto = createArtQR({ text: TEXT, photo: { image: photoLike(), size: 0.25 } });
+  const again = reseed(withPhoto, 9);
+  assert.equal(again.photo, withPhoto.photo);
+  assert.equal(again.ecl, withPhoto.ecl);
 });

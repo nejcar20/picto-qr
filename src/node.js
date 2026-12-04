@@ -172,6 +172,7 @@ export async function verifyMotion(result, options = {}) {
   const failed = [];
   let robust = true;
   for (let n = 0; n < frames.length; n++) {
+    // For 'bits', frames are different codes: each must still say result.text.
     const text = await decodePixels(drawingToPixels(frames[n].drawing, { scale: 6 }));
     if (text !== result.text) {
       failed.push(n);

@@ -158,7 +158,8 @@ function solveArt(o) {
   if (given && given.size === size) analysis = given;
   else if (!image && photoOptions) analysis = blankAnalysis(size);
   else analysis = analyzeImage(requireImage(image), { size, ...imageOptions });
-  const photo = photoOptions ? placePhoto(photoOptions, size) : null;
+  // A photo already laid out (result.photo) is reused as is.
+  const photo = photoOptions ? (photoOptions.hidden && photoOptions.side ? photoOptions : placePhoto(photoOptions, size)) : null;
   const msg = messageBits(segment, version, ecl);
   const sys = buildSystem(version, ecl, msg);
 
@@ -236,9 +237,30 @@ function solveArt(o) {
     analysis,
     photo,
     stats,
+    overrides,
     conflicts,
     candidates,
   };
+}
+
+/**
+ * The same code solved again with another seed: same text, picture, photo, version, level,
+ * rotation and mask, but the spare bits (the noise around the picture) come out different.
+ * Works on encodeQR() results too.
+ */
+export function reseed(result, seed) {
+  return createArtQR({
+    text: result.text,
+    analysis: result.analysis ?? blankAnalysis(result.size),
+    version: result.version,
+    ecl: result.ecl,
+    rotation: result.rotation ?? 0,
+    mask: result.mask,
+    noise: result.noise ?? 'even',
+    overrides: result.overrides ?? [],
+    photo: result.photo ?? undefined,
+    seed,
+  });
 }
 
 /** One code per noise style from the same picture, for picking the one that looks best. */

@@ -77,6 +77,7 @@ const moving = [
   ['motion-pulse', photoCodes['photo-plain'][0], 'pulse', photoCodes['photo-plain'][1]],
   ['motion-morph', await generate({ text, image: mountains(400) }), 'morph', {}],
   ['motion-twinkle', await generate({ text, image: planet(400) }), 'twinkle', {}],
+  ['motion-bits', base, 'bits', {}],
 ];
 for (const [name, r, motion, style] of moving) {
   const m = await verifyMotion(r, { ...style, motion });

@@ -66,9 +66,10 @@ function photoSettings() {
 
 function motionOptions() {
   const speed = Number($('speed').value);
+  const motion = segValue('motion');
   return {
-    motion: segValue('motion'),
-    duration: 1800 / speed,
+    motion,
+    duration: (motion === 'bits' ? 3000 : 1800) / speed,
     hold: 900 / speed,
     strength: Number($('strength').value),
   };

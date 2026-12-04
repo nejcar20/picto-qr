@@ -99,6 +99,16 @@ await writeFile('code.gif', toGIF(code, { motion: 'wave' }));
 Each loop starts on a still frame that is held a little longer, because some phone cameras struggle
 with a code that never stops moving. Finders stay still, and squares never shrink below 60%.
 
+**`bits`** goes one step further: the code itself changes. A short link leaves hundreds of spare
+bits, so each frame solves them again with a new seed. Every frame is a different, valid code
+for the same link, with the same picture, and the noise around it flickers.
+
+<p align="center"><img src="docs/images/motion-bits.gif" width="220" alt="Animated QR code: the squares around the rocket flicker as the spare bits change, every frame a valid code"></p>
+
+The spare bits feed the error correction, so two frames differ in a few hundred squares, and a
+camera that catches a swap halfway sees neither. Frames are slower by default (250 ms) so most of what a
+camera sees is a clean frame. `reseed(result, seed)` gives you one such alternative code.
+
 ## How it works
 
 A QR reader stops at the end of the message, so every data bit after it is free to choose.
@@ -211,9 +221,9 @@ Style options as above, plus:
 
 | option | default | |
 |---|---|---|
-| `motion` | `'wave'` | `'wave'`, `'pulse'`, `'morph'`, `'twinkle'`. |
-| `frames` | `24` | Frames per loop. |
-| `duration` | `1800` | Milliseconds of movement per loop. |
+| `motion` | `'wave'` | `'wave'`, `'pulse'`, `'morph'`, `'twinkle'`, `'bits'`. |
+| `frames` | `24` | Frames per loop (12 for `'bits'`). |
+| `duration` | `1800` | Milliseconds of movement per loop (3000 for `'bits'`). |
 | `hold` | `900` | Extra milliseconds on the still first frame. |
 | `strength` | `1` | 0–1, how far the squares shrink. |
 | `scale` | `8` | Pixels per square (`toGIF`). |

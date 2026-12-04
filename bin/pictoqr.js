@@ -36,8 +36,8 @@ Photo in the middle
 
 Moving GIF (when --out ends in .gif)
       --motion <m>         ${MOTIONS.join(' | ')} (default wave)
-      --frames <n>         frames per loop (default 24)
-      --duration <ms>      movement per loop (default 1800; the still first frame is held 900 more)
+      --frames <n>         frames per loop (default 24, bits 12)
+      --duration <ms>      movement per loop (default 1800, bits 3000; the still first frame is held 900 more)
       --strength <f>       0..1, how far squares shrink (default 1)
 
 Code
@@ -149,7 +149,7 @@ async function main() {
   const motion = {
     motion: o.motion ?? 'wave',
     frames: num(o.frames) ?? 24,
-    duration: num(o.duration) ?? 1800,
+    duration: num(o.duration),
     strength: num(o.strength) ?? 1,
   };
   const isGIF = (file) => file.toLowerCase().endsWith('.gif');

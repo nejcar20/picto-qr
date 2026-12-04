@@ -3,7 +3,7 @@
 import { encodeText } from './qr/encode.js';
 import { patternInfo } from './art/create.js';
 
-export { createArtQR, createVariants, patternInfo, KIND, DEFAULT_VERSION } from './art/create.js';
+export { createArtQR, createVariants, reseed, patternInfo, KIND, DEFAULT_VERSION } from './art/create.js';
 export { analyzeImage } from './art/analyze.js';
 export { NOISE_STYLES } from './art/plan.js';
 export { buildDrawing, COLOR_MODES, SHAPES } from './render/drawing.js';

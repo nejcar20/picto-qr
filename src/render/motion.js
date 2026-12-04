@@ -1,6 +1,9 @@
 // Moving codes: the squares change size and shape over time, the code never changes.
+// (Except 'bits': there every frame is a different valid code for the same text, where the
+// spare bits around the picture are solved again with a new seed, so the noise flickers
+// while the picture and the link stay put.)
 //
-// Every frame draws exactly the same dark and light modules; only how each dark module is
+// Every other motion draws exactly the same dark and light modules; only how each dark module is
 // drawn (its scale and roundness) moves. Finder and alignment patterns stay still, data
 // modules never shrink below MIN_SCALE of their cell, and the loop starts on a still frame
 // that is held a little longer, because some cameras struggle with a code that never stops.
@@ -8,9 +11,9 @@
 import { buildDrawing } from './drawing.js';
 import { drawingToPixels } from './raster.js';
 import { encodeGIF } from './gif.js';
-import { KIND } from '../art/create.js';
+import { KIND, reseed } from '../art/create.js';
 
-export const MOTIONS = ['wave', 'pulse', 'morph', 'twinkle'];
+export const MOTIONS = ['wave', 'pulse', 'morph', 'twinkle', 'bits'];
 
 const MIN_SCALE = 0.6;
 
@@ -78,18 +81,31 @@ function motionAt(name, size, t, { strength = 1, seed = 1 } = {}) {
  *
  * @param {object} result  From createArtQR() or encodeQR().
  * @param {object} [o]  Style options (see buildDrawing), plus:
- * @param {'wave'|'pulse'|'morph'|'twinkle'} [o.motion='wave']
- * @param {number} [o.frames=24]     Frames per loop.
- * @param {number} [o.duration=1800] Milliseconds of movement per loop.
+ * @param {'wave'|'pulse'|'morph'|'twinkle'|'bits'} [o.motion='wave']
+ * @param {number} [o.frames=24]     Frames per loop (12 for 'bits').
+ * @param {number} [o.duration=1800] Milliseconds of movement per loop (3000 for 'bits').
  * @param {number} [o.hold=900]      Extra milliseconds on the still first frame.
  * @param {number} [o.strength=1]    0..1, how far squares shrink.
  * @returns {{ drawing: object, delay: number, t: number }[]}
  */
-export function motionFrames(result, { motion = 'wave', frames = 24, duration = 1800, hold = 900, strength = 1, seed = 1, ...style } = {}) {
+export function motionFrames(result, { motion = 'wave', frames, duration, hold = 900, strength = 1, seed = 1, ...style } = {}) {
   if (!MOTIONS.includes(motion)) throw new RangeError(`motion must be one of ${MOTIONS.join(', ')}`);
-  const count = Math.max(2, Math.min(120, Math.round(frames)));
-  const step = duration / count;
+  const bits = motion === 'bits';
+  const count = Math.max(2, Math.min(120, Math.round(frames ?? (bits ? 12 : 24))));
+  const step = (duration ?? (bits ? 3000 : 1800)) / count;
   const out = [];
+  if (motion === 'bits') {
+    // Frame 0 is the code itself; the others are the same code with other spare bits.
+    // Spare bits feed the error correction, so any two frames differ in a few hundred
+    // squares, and a camera catching a swap half-way sees neither. Slower frames keep most
+    // camera frames clean.
+    const base = (result.seed ?? 1) * 1000 + seed * 100;
+    for (let f = 0; f < count; f++) {
+      const code = f === 0 ? result : reseed(result, base + f);
+      out.push({ t: f / count, delay: f === 0 ? step + hold : step, drawing: buildDrawing(code, style), code });
+    }
+    return out;
+  }
   for (let f = 0; f < count; f++) {
     const t = f / count;
     const move = motionAt(motion, result.size, t, { strength, seed });
